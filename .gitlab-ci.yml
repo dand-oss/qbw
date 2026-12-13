@@ -53,6 +53,7 @@ pack:
     - native-linux-x64
     - native-win-x64
   script:
+    - apt-get update && apt-get install -y --no-install-recommends unzip
     - dotnet pack dotnet/Qbw/Qbw.csproj -c Release -p:QbwNativeDir=$CI_PROJECT_DIR/native -o packages
     - unzip -l packages/*.nupkg | grep -q 'runtimes/linux-x64/native/libqbw_ffi.so'
     - unzip -l packages/*.nupkg | grep -q 'runtimes/win-x64/native/qbw_ffi.dll'
