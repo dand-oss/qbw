@@ -1,0 +1,73 @@
+# Builds the qbw-ffi native libraries, tests them, packs the Qbw NuGet package
+# and, for a dotnet-v* tag, publishes it to this project's package registry.
+stages:
+  - native
+  - pack
+  - publish
+
+variables:
+  CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+.rust:
+  image: rust:1-bookworm
+  cache:
+    key: cargo-$CI_JOB_NAME
+    paths:
+      - .cargo/registry
+      - target/
+
+native-linux-x64:
+  extends: .rust
+  stage: native
+  script:
+    - cargo clippy --locked -p qbw-ffi --all-targets -- -D warnings
+    - cargo test --locked -p qbw-ffi
+    - cargo build --locked --release -p qbw-ffi
+    - git diff --exit-code -- dotnet/Qbw/NativeMethods.g.cs
+    - mkdir -p native/linux-x64
+    - cp target/release/libqbw_ffi.so native/linux-x64/
+  artifacts:
+    paths:
+      - native/
+    expire_in: 1 week
+
+native-win-x64:
+  extends: .rust
+  stage: native
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+    - rustup target add x86_64-pc-windows-gnu
+    - cargo build --locked --release -p qbw-ffi --target x86_64-pc-windows-gnu
+    - mkdir -p native/win-x64
+    - cp target/x86_64-pc-windows-gnu/release/qbw_ffi.dll native/win-x64/
+  artifacts:
+    paths:
+      - native/
+    expire_in: 1 week
+
+pack:
+  stage: pack
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  needs:
+    - native-linux-x64
+    - native-win-x64
+  script:
+    - dotnet pack dotnet/Qbw/Qbw.csproj -c Release -p:QbwNativeDir=$CI_PROJECT_DIR/native -o packages
+    - unzip -l packages/*.nupkg | grep -q 'runtimes/linux-x64/native/libqbw_ffi.so'
+    - unzip -l packages/*.nupkg | grep -q 'runtimes/win-x64/native/qbw_ffi.dll'
+  artifacts:
+    paths:
+      - packages/
+    expire_in: 1 month
+
+publish:
+  stage: publish
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  needs:
+    - pack
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^dotnet-v/'
+  script:
+    - dotnet nuget add source "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/nuget/index.json" --name gitlab --username gitlab-ci-token --password "$CI_JOB_TOKEN" --store-password-in-clear-text
+    - dotnet nuget push "packages/*.nupkg" --source gitlab

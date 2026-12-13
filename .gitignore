@@ -34,3 +34,7 @@ python/.pytest_cache/
 .DS_Store
 dotnet/**/bin/
 dotnet/**/obj/
+
+# Native libraries gathered by CI for packing
+/native/
+/packages/
