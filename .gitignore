@@ -32,3 +32,5 @@ python/.pytest_cache/
 
 # OS files
 .DS_Store
+dotnet/**/bin/
+dotnet/**/obj/

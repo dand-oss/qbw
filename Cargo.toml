@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "rust/qbw",
+    "rust/qbw-ffi",
     "rust/qbw-py",
     "rust/qbw-synthetic",
 ]

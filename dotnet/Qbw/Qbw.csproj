@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisMode>All</AnalysisMode>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RootNamespace>Qbw</RootNamespace>
+
+    <PackageId>Qbw</PackageId>
+    <!-- The qbw release it binds, then the binding's own revision. An assembly
+         version part stops at 65535, so the assembly spells the date apart. -->
+    <PackageVersion>202611.24.0.1</PackageVersion>
+    <Version>2026.11.24.1</Version>
+    <Description>Reads QuickBooks Desktop (.qbw) company files through the qbw Rust reader.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/dand-oss/qbw</RepositoryUrl>
+    <!-- The native library comes from cargo; QbwNativeDir names the directory
+         that holds one subdirectory per runtime identifier. -->
+    <QbwNativeDir Condition="'$(QbwNativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/native</QbwNativeDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="$(QbwNativeDir)/**/*qbw_ffi.*" Exclude="$(QbwNativeDir)/**/*.d;$(QbwNativeDir)/**/*.pdb;$(QbwNativeDir)/**/*.lib;$(QbwNativeDir)/**/*.exp"
+          Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

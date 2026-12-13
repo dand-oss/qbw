@@ -1,0 +1,38 @@
+[package]
+name = "qbw-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+description = "C ABI over qbw, with generated C# bindings, for .NET callers"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+qbw.workspace = true
+sa17.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+csbindgen = "=1.9.8"
+
+[dev-dependencies]
+qbw-synthetic.workspace = true
+
+# The workspace forbids unsafe code. A C ABI cannot be written without it, so
+# this crate alone allows it, and every unsafe block says why it is sound.
+[lints.rust]
+missing_docs = "warn"
+unreachable_pub = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+missing_panics_doc = "warn"
+undocumented_unsafe_blocks = "deny"
+unwrap_used = "warn"
+wildcard_imports = "warn"
